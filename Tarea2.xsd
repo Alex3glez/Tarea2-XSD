@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+    <xs:element name="modulo">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="unidades" type="tunidades"/>
+                <xs:element name="prueba" type="tprueba" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+            <xs:attribute name="id" type="xs:ID" use="required"/>
+            <xs:attribute name="titulo" type="xs:string" use="required"/>
+        </xs:complexType>
+        <xs:key name="unidad_pk">
+            <xs:selector xpath=".//unidad"/>
+            <xs:field xpath="@id"/>
+        </xs:key>
+        <xs:keyref name="ejercicio_unidad_fk" refer="unidad_pk">
+            <xs:selector xpath=".//ejercicio"/>
+            <xs:field xpath="@unidad"/>
+        </xs:keyref>
+    </xs:element>
+
+    <!-- elementos complejos -->
+    <xs:complexType name="tunidades">
+        <xs:sequence>
+            <xs:element name="unidad" type="tunidad" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="tunidad">
+        <xs:sequence>
+            <xs:element name="test" type="ttest" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+        <xs:attribute name="id" type="xs:ID" use="required"/>
+        <xs:attribute name="nombre" type="xs:string" use="required"/>
+    </xs:complexType>
+
+    <xs:complexType name="ttest" mixed="true">
+        <xs:sequence>
+            <xs:element name="opciones" type="topciones"/>
+        </xs:sequence>
+        <xs:attribute name="id" type="xs:ID" use="required"/>
+        <xs:attribute name="orden" type="torden" use="required"/>
+    </xs:complexType>
+
+    <xs:complexType name="topciones">
+        <xs:sequence>
+            <xs:element name="opcion" type="topcion" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="topcion">
+        <xs:attribute name="rotulo" type="trotulo" use="required"/>
+        <xs:attribute name="descripcion" type="tdescripcion" use="required"/>
+        <xs:attribute name="correcta" type="tbool_true"/>
+    </xs:complexType>
+
+    <xs:complexType name="tprueba">
+        <xs:sequence>
+            <xs:element name="parte" type="tparte" maxOccurs="unbounded"/>
+        </xs:sequence>
+        <xs:attribute name="id" type="xs:ID" use="required"/>
+        <xs:attribute name="titulo" type="xs:string" use="required"/>
+        <xs:attribute name="fecha" type="xs:date" use="required"/>
+    </xs:complexType>
+
+    <xs:complexType name="tparte">
+        <xs:sequence>
+            <xs:element name="ejercicio" type="tejercicio" maxOccurs="unbounded"/>
+        </xs:sequence>
+        <xs:attribute name="id" type="xs:ID" use="required"/>
+        <xs:attribute name="titulo" type="xs:string" use="required"/>
+        <xs:attribute name="tarea" type="xs:string"/>
+        <xs:attribute name="puntos_totales" type="tpuntos" use="required"/>
+    </xs:complexType>
+
+    <xs:complexType name="tejercicio">
+        <xs:sequence>
+            <xs:element name="enunciado" type="xs:string"/>
+            <xs:element name="items" type="titems" minOccurs="0"/>
+            <xs:element name="anexos" type="tanexos" minOccurs="0"/>
+        </xs:sequence>
+        <xs:attribute name="id" type="tid_ejercicio" use="required"/>
+        <xs:attribute name="puntos" type="tpuntos" use="required"/>
+        <xs:attribute name="unidad" type="xs:IDREF" use="required"/>
+    </xs:complexType>
+
+    <xs:complexType name="titems">
+        <xs:sequence>
+            <xs:element name="item" type="titem" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="titem">
+        <xs:attribute name="descripcion" type="xs:string" use="required"/>
+        <xs:attribute name="peso" type="xs:int"/>
+    </xs:complexType>
+
+    <xs:complexType name="tanexos">
+        <xs:sequence>
+            <xs:element name="anexo" type="tanexo" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="tanexo">
+        <xs:attribute name="src" type="xs:string" use="required"/>
+    </xs:complexType>
+
+    <!-- Restricciones -->
+    <xs:simpleType name="torden">
+        <xs:restriction base="xs:int">
+            <xs:minInclusive value="1"/>
+            <xs:maxInclusive value="999"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="trotulo">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="a"/>
+            <xs:enumeration value="b"/>
+            <xs:enumeration value="c"/>
+            <xs:enumeration value="d"/>
+            <xs:enumeration value="e"/>
+            <xs:enumeration value="f"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="tdescripcion">
+        <xs:restriction base="xs:string">
+            <xs:maxLength value="200"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="tbool_true">
+        <xs:restriction base="xs:boolean">
+            <xs:pattern value="true"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="tpuntos">
+        <xs:restriction base="xs:decimal">
+            <xs:minInclusive value="0"/>
+            <xs:totalDigits value="5"/>
+            <xs:fractionDigits value="3"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="tid_ejercicio">
+        <xs:restriction base="xs:ID">
+            <xs:pattern value="P[1-9]E[0-9]{1,2}"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+</xs:schema>
